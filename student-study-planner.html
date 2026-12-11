@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Study Planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f2ff;color:#29264a}
+header{background:linear-gradient(120deg,#5544c9,#9676ec);color:white;padding:25px;text-align:center}
+header h1{margin:5px}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:white;padding:13px;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:9px;padding:11px 16px;background:#6956d9;color:white;cursor:pointer;font-weight:bold;margin:3px}
+button:hover{background:#4938ad}
+button:disabled{background:#aaa;cursor:not-allowed}
+nav button{background:#eeeaff;color:#4938ad}
+main{max-width:1100px;margin:auto;padding:20px}
+.page{display:none}
+.page.active{display:block}
+.card{background:white;border-radius:15px;padding:20px;margin:12px 0;box-shadow:0 3px 15px #dcd7f3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+input,select,textarea{padding:12px;border:1px solid #ccc;border-radius:8px;width:100%;margin:7px 0;font-family:Arial}
+h2{color:#5948bf}
+.small{color:#777;font-size:14px}
+.topic{padding:10px;border-bottom:1px solid #eee}
+#login{max-width:400px;margin:70px auto;text-align:center}
+.progress{background:#eee;border-radius:20px;height:12px;overflow:hidden}
+.progress span{display:block;background:#7561df;height:100%}
+footer{text-align:center;padding:25px;color:#777}
+.badge-card{text-align:center;background:#f1edff;padding:15px;border-radius:12px}
+.certificate-paper{border:5px double #7561df;text-align:center;padding:30px;background:#fff}
+iframe{width:100%;height:230px;background:white;border:1px solid #ccc;border-radius:8px}
+</style>
+</head>
+<body>
+
+<div id="login" class="card">
+<h1>📚 Student Study Planner</h1>
+<p>Welcome! Start your learning journey.</p>
+<input id="username" placeholder="Enter your name">
+<input id="password" type="password" placeholder="Create a password">
+<button onclick="login()">Login / Register</button>
+<p class="small">Your learning journey starts here!</p>
+</div>
+
+<div id="app" style="display:none">
+<header>
+<h1>📚 Student Study Planner</h1>
+<p>Learn • Practice • Revise • Achieve</p>
+<h3 id="welcome"></h3>
+</header>
+
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('languages')">Languages</button>
+<button onclick="show('quiz')">Quizzes</button>
+<button onclick="show('revision')">Revision</button>
+<button onclick="show('quotes')">Motivation</button>
+<button onclick="show('rewards');updateRewards()">Rewards</button>
+<button onclick="show('leaderboard');updateLeaderboard()">Leaderboard</button>
+<button onclick="show('coding')">Coding Practice</button>
+<button onclick="show('tracker');renderTracker()">Progress Tracker</button>
+<button onclick="show('certificate')">Certificates</button>
+<button onclick="show('extra')">Extra Features</button>
+<button onclick="logout()">Logout</button>
+</nav>
+
+<main>
+<section id="dashboard" class="page active">
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="card"><h3>15</h3>Programming Languages</div>
+<div class="card"><h3>225</h3>Learning Modules</div>
+<div class="card"><h3>15</h3>Languages to Explore</div>
+<div class="card"><h3 id="completed">0</h3>Completed Modules</div>
+<div class="card"><h3 id="dashPoints">0</h3>Reward Points</div>
+</div>
+<div class="card">
+<h2>Welcome to your learning space!</h2>
+<p>Choose a programming language and start learning.</p>
+<div class="progress"><span id="progress" style="width:0%"></span></div>
+<p id="progressText">0% completed</p>
+</div>
+</section>
+
+<section id="languages" class="page">
+<h2>Programming Languages</h2>
+<input id="search" placeholder="Search languages..." oninput="renderLanguages()">
+<div class="grid" id="languageList"></div>
+<div id="modules"></div>
+</section>
+
+<section id="quiz" class="page">
+<h2>Programming Quiz</h2>
+<div class="card">
+<p id="question">Which language is used to create web page structure?</p>
+<div id="answers"></div>
+<p id="quizResult"></p>
+<button onclick="nextQuestion()">Next Question</button>
+</div>
+</section>
+
+<section id="revision" class="page">
+<h2>Revision Centre</h2>
+<div class="card">
+<p>Revise the important programming concepts you have studied.</p>
+<select id="revisionLanguage"></select>
+<button onclick="showRevision()">Show Revision Topics</button>
+<div id="revisionTopics"></div>
+</div>
+</section>
+
+<section id="quotes" class="page">
+<h2>Daily Motivation ✨</h2>
+<div class="card">
+<h2 id="quote">"Small steps every day lead to big achievements."</h2>
+<button onclick="newQuote()">New Quote</button>
+</div>
+</section>
+
+<section id="rewards" class="page">
+<h2>🎁 Rewards & Achievements</h2>
+<div class="card">
+<h3>Your Learning Points</h3>
+<h1 id="rewardPoints">0 points</h1>
+<p>Earn 10 points for every completed module.</p>
+<div id="rewardBadges" class="grid"></div>
+</div>
+</section>
+
+<section id="leaderboard" class="page">
+<h2>🏆 Student Leaderboard</h2>
+<div class="card">
+<p class="small">This is a demo leaderboard saved in this browser. It is not a live online ranking.</p>
+<div id="leaderboardList"></div>
+</div>
+</section>
+
+<section id="coding" class="page">
+<h2>💻 Coding Practice</h2>
+<div class="card">
+<p>Write HTML code and see the output below.</p>
+<textarea id="practiceCode" rows="9" placeholder="<h1>Hello Student!</h1>"></textarea>
+<button onclick="runPractice()">Run Code</button>
+<button onclick="clearPractice()">Clear</button>
+<h3>Output Preview</h3>
+<iframe id="practicePreview" title="Code preview" sandbox=""></iframe>
+</div>
+<div class="card">
+<h3>Practice Challenges</h3>
+<ol>
+<li>Create a heading called My First Webpage.</li>
+<li>Add a paragraph about your favourite subject.</li>
+<li>Change the text colour using CSS.</li>
+<li>Create a button on your webpage.</li>
+</ol>
+</div>
+</section>
+
+<section id="tracker" class="page">
+<h2>📊 Student Progress Tracker</h2>
+<div class="card">
+<h3 id="trackerSummary">0 of 225 modules completed</h3>
+<div class="progress"><span id="trackerBar" style="width:0%"></span></div>
+<p id="trackerPercent">0% overall progress</p>
+</div>
+<div class="card">
+<h3>Language-wise Progress</h3>
+<div id="languageProgress"></div>
+</div>
+</section>
+
+<section id="certificate" class="page">
+<h2>Certificates 🏆</h2>
+<div class="card">
+<p>Complete all 15 modules of a language to unlock its certificate.</p>
+<input id="certName" placeholder="Student name">
+<select id="certLanguage"></select>
+<button onclick="certificate()">Generate Certificate</button>
+<div id="certificateResult"></div>
+</div>
+</section>
+
+<section id="extra" class="page">
+<h2>Extra Features ⭐</h2>
+<div class="grid">
+<div class="card">
+<h3>⏰ Study Timer</h3>
+<p id="timer">25:00</p>
+<button onclick="startTimer()">Start 25 Minutes</button>
+<button onclick="stopTimer()">Stop</button>
+</div>
+<div class="card">
+<h3>📝 My Study Notes</h3>
+<textarea id="notes" rows="5" placeholder="Write your notes here..."></textarea>
+<button onclick="saveNotes()">Save Notes</button>
+</div>
+<div class="card">
+<h3>🎯 Daily Goal</h3>
+<input id="goal" placeholder="Enter today's study goal">
+<button onclick="saveGoal()">Save Goal</button>
+<p id="goalText"></p>
+</div>
+<div class="card">
+<h3>📅 Study Reminder</h3>
+<input type="date" id="studyDate">
+<button onclick="saveDate()">Save Study Date</button>
+<p id="dateText"></p>
+</div>
+</div>
+</section>
+</main>
+<footer>Student Study Planner | Learn Today, Lead Tomorrow</footer>
+</div>
+
+<script>
+const names=["C","C++","Java","Python","JavaScript","C#","PHP","Ruby","Swift","Kotlin","Go","R","TypeScript","SQL","Dart"];
+
+const topics=[
+"Introduction and History","Installation and Setup","Syntax and Structure",
+"Variables and Constants","Data Types","Operators and Expressions",
+"Conditional Statements","Loops and Iteration","Functions and Methods",
+"Arrays and Collections","Strings and Operations","Object-Oriented Programming",
+"Classes and Objects","Exception Handling","Mini Project and Practice"
+];
+
+const descriptions={
+C:["C basics","Compiler and IDE","Program structure","Variables","Data types","Operators","if and switch","for and while","Functions","Arrays","Strings","Pointers","Structures","File handling","Mini project"],
+"C++":["C++ basics","Compiler setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Arrays","Strings","Classes","Inheritance","Polymorphism","Mini project"],
+Java:["Java basics","JDK and IDE","Java syntax","Variables","Data types","Operators","Conditions","Loops","Methods","Arrays","Strings","Classes","Inheritance","Exceptions","Mini project"],
+Python:["Python basics","Python setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Lists","Strings","Classes","Inheritance","Exceptions","Mini project"],
+JavaScript:["JS basics","Environment setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Arrays","Strings","DOM","Events","Promises","Mini project"],
+"C#":["C# basics","IDE setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Methods","Arrays","Strings","Classes","Inheritance","Exceptions","Mini project"],
+PHP:["PHP basics","Server setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Arrays","Strings","Forms","Sessions","Database","Mini project"],
+Ruby:["Ruby basics","Setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Methods","Arrays","Strings","Classes","Modules","Exceptions","Mini project"],
+Swift:["Swift basics","Xcode setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Arrays","Strings","Classes","Protocols","Error handling","Mini project"],
+Kotlin:["Kotlin basics","Setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Collections","Strings","Classes","Inheritance","Null safety","Mini project"],
+Go:["Go basics","Go setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Arrays","Slices","Structs","Interfaces","Goroutines","Mini project"],
+R:["R basics","R setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Vectors","Matrices","Data frames","Data visualization","Statistics","Mini project"],
+TypeScript:["TypeScript basics","Setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Arrays","Interfaces","Classes","Generics","Modules","Mini project"],
+SQL:["SQL basics","Database setup","SQL syntax","Data types","CREATE","INSERT","SELECT","WHERE","UPDATE","DELETE","ORDER BY","GROUP BY","JOINS","Views","Mini project"],
+Dart:["Dart basics","Setup","Syntax","Variables","Data types","Operators","Conditions","Loops","Functions","Lists","Strings","Classes","Inheritance","Async programming","Mini project"]
+};
+
+let completed=JSON.parse(localStorage.getItem("completed")||"[]");
+let current="";
+let score=0;
+let q=0;
+let timerSeconds=1500;
+let timerInterval=null;
+
+const questions=[
+{q:"Which language is used for web page structure?",a:["HTML","SQL","C"],correct:0},
+{q:"Which language is known for machine learning?",a:["Python","CSS","SQL"],correct:0},
+{q:"Which keyword declares a variable in Java?",a:["class","int","import"],correct:1},
+{q:"Which language is used to manage databases?",a:["SQL","CSS","HTML"],correct:0},
+{q:"Which symbol ends most C statements?",a:[".", ";",":"],correct:1},
+{q:"Which language is used for web interactivity?",a:["JavaScript","SQL","R"],correct:0}
+];
+
+function login(){
+ let n=document.getElementById("username").value.trim();
+ let p=document.getElementById("password").value;
+ if(!n||!p){alert("Enter your name and password");return}
+ localStorage.setItem("plannerName",n);
+ document.getElementById("login").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("welcome").innerText="Welcome, "+n+"!";
+ renderLanguages();
+ setupSelects();
+ updateProgress();
+ updateRewards();
+ loadQuestion();
+}
+
+function logout(){
+ document.getElementById("app").style.display="none";
+ document.getElementById("login").style.display="block";
+}
+
+function show(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+function renderLanguages(){
+ let search=document.getElementById("search").value.toLowerCase();
+ let box=document.getElementById("languageList");
+ box.innerHTML="";
+ names.filter(n=>n.toLowerCase().includes(search)).forEach(n=>{
+  box.innerHTML+=`<div class="card">
+  <h3>${n}</h3><p>15 learning modules</p>
+  <button onclick="openLanguage('${n}')">Explore</button></div>`;
+ });
+}
+
+function openLanguage(n){
+ current=n;
+ let box=document.getElementById("modules");
+ box.innerHTML=`<div class="card"><h2>${n} - Learning Modules</h2><p>Complete each module to track your progress.</p></div>`;
+ descriptions[n].forEach((topic,i)=>{
+  let id=n+"-"+i;
+  let done=completed.includes(id);
+  box.innerHTML+=`<div class="card">
+  <h3>Module ${i+1}: ${topic}</h3>
+  <p>${topics[i]} in ${n}</p>
+  <p class="small">Learn the concept, practise examples and revise.</p>
+  <button ${done?"disabled":""} onclick="markDone('${id}')">${done?"Completed ✓":"Mark as Completed"}</button>
+  </div>`;
+ });
+}
+
+function markDone(id){
+ if(!completed.includes(id)){
+  completed.push(id);
+  localStorage.setItem("completed",JSON.stringify(completed));
+ }
+ updateProgress();
+ updateRewards();
+ if(current)openLanguage(current);
+}
+
+function updateProgress(){
+ let count=completed.length;
+ let percent=Math.round(count/225*100);
+ document.getElementById("completed").innerText=count;
+ document.getElementById("progress").style.width=percent+"%";
+ document.getElementById("progressText").innerText=percent+"% completed";
+ document.getElementById("dashPoints").innerText=count*10;
+}
+
+function setupSelects(){
+ ["revisionLanguage","certLanguage"].forEach(id=>{
+  document.getElementById(id).innerHTML=names.map(n=>`<option>${n}</option>`).join("");
+ });
+}
+
+function showRevision(){
+ let n=document.getElementById("revisionLanguage").value;
+ document.getElementById("revisionTopics").innerHTML=
+ descriptions[n].map((t,i)=>`<div class="topic">Module ${i+1}: ${t}</div>`).join("");
+}
+
+function loadQuestion(){
+ let item=questions[q%questions.length];
+ document.getElementById("question").innerText=item.q;
+ document.getElementById("quizResult").innerText="Score: "+score;
+ document.getElementById("answers").innerHTML=item.a.map((a,i)=>
+ `<button style="margin:5px" onclick="answer(${i})">${a}</button>`).join("");
+}
+
+function answer(i){
+ let item=questions[q%questions.length];
+ let box=document.getElementById("quizResult");
+ if(i===item.correct){score++;box.innerText="Correct! 🎉 Score: "+score;}
+ else{box.innerText="Try again! Correct answer: "+item.a[item.correct];}
+ document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
+}
+
+function nextQuestion(){q++;loadQuestion()}
+
+const quotes=[
+"Small steps every day lead to big achievements.",
+"Never stop learning because life never stops teaching.",
+"Your future is created by what you learn today.",
+"Practice makes progress.",
+"Believe in your ability to learn and grow.",
+"Every expert was once a beginner."
+];
+
+function newQuote(){
+ document.getElementById("quote").innerText='"'+quotes[Math.floor(Math.random()*quotes.length)]+'"';
+}
+
+function certificate(){
+ let n=document.getElementById("certLanguage").value;
+ let student=document.getElementById("certName").value.trim();
+ let count=descriptions[n].filter((_,i)=>completed.includes(n+"-"+i)).length;
+ if(!student){alert("Enter your name");return}
+ if(count<15){alert("Complete all 15 modules first!");return}
+ document.getElementById("certificateResult").innerHTML=`
+ <div class="card certificate-paper">
+ <h1>🏆 CERTIFICATE</h1>
+ <h2>Certificate of Completion</h2>
+ <p>This is proudly presented to</p>
+ <h2>${student}</h2>
+ <p>For completing all 15 modules in</p>
+ <h2>${n}</h2>
+ <p>Student Study Planner</p>
+ <button onclick="window.print()">Print Certificate</button>
+ </div>`;
+}
+
+function updateRewards(){
+ let points=completed.length*10;
+ document.getElementById("rewardPoints").innerText=points+" points";
+ document.getElementById("dashPoints").innerText=points;
+ let badges=[];
+ if(completed.length>=1)badges.push("🌱 First Step");
+ if(completed.length>=5)badges.push("⭐ Quick Learner");
+ if(completed.length>=15)badges.push("🏅 Module Master");
+ if(completed.length>=50)badges.push("🚀 Super Learner");
+ if(completed.length>=100)badges.push("💎 Learning Champion");
+ if(completed.length>=225)badges.push("👑 All Languages Champion");
+ document.getElementById("rewardBadges").innerHTML=badges.length?
+ badges.map(b=>`<div class="badge-card"><h3>${b}</h3></div>`).join(""):
+ "<p>Complete your first module to earn a badge!</p>";
+}
+
+function updateLeaderboard(){
+ let name=localStorage.getItem("plannerName")||"Student";
+ let points=completed.length*10;
+ let list=[
+ {name:name,points:points},
+ {name:"Anjali",points:120},
+ {name:"Sneha",points:90}
+ ];
+ list.sort((a,b)=>b.points-a.points);
+ document.getElementById("leaderboardList").innerHTML=list.map((x,i)=>
+ `<div class="topic"><b>${i+1}. ${x.name}</b><span style="float:right">${x.points} points</span></div>`).join("");
+}
+
+function runPractice(){
+ let code=document.getElementById("practiceCode").value;
+ document.getElementById("practicePreview").srcdoc=code;
+}
+
+function clearPractice(){
+ document.getElementById("practiceCode").value="";
+ document.getElementById("practicePreview").srcdoc="";
+}
+
+function renderTracker(){
+ let count=completed.length;
+ let percent=Math.round(count/225*100);
+ document.getElementById("trackerSummary").innerText=count+" of 225 modules completed";
+ document.getElementById("trackerBar").style.width=percent+"%";
+ document.getElementById("trackerPercent").innerText=percent+"% overall progress";
+ document.getElementById("languageProgress").innerHTML=names.map(n=>{
+  let done=descriptions[n].filter((_,i)=>completed.includes(n+"-"+i)).length;
+  let p=Math.round(done/15*100);
+  return `<div class="topic"><b>${n}</b> — ${done}/15 modules (${p}%)
+  <div class="progress"><span style="width:${p}%"></span></div></div>`;
+ }).join("");
+}
+
+function saveNotes(){
+ localStorage.setItem("plannerNotes",document.getElementById("notes").value);
+ alert("Notes saved!");
+}
+
+function saveGoal(){
+ let g=document.getElementById("goal").value;
+ localStorage.setItem("plannerGoal",g);
+ document.getElementById("goalText").innerText="Today's goal: "+g;
+}
+
+function saveDate(){
+ let d=document.getElementById("studyDate").value;
+ localStorage.setItem("plannerDate",d);
+ document.getElementById("dateText").innerText="Study date: "+d;
+}
+
+function startTimer(){
+ stopTimer();
+ timerInterval=setInterval(()=>{
+  if(timerSeconds<=0){
+   stopTimer();
+   alert("Study session completed!");
+   return;
+  }
+  timerSeconds--;
+  document.getElementById("timer").innerText=
+  Math.floor(timerSeconds/60)+":"+String(timerSeconds%60).padStart(2,"0");
+ },1000);
+}
+
+function stopTimer(){clearInterval(timerInterval)}
+
+window.onload=function(){
+ document.getElementById("notes").value=localStorage.getItem("plannerNotes")||"";
+ document.getElementById("goal").value=localStorage.getItem("plannerGoal")||"";
+ document.getElementById("studyDate").value=localStorage.getItem("plannerDate")||"";
+ document.getElementById("goalText").innerText=localStorage.getItem("plannerGoal")?"Today's goal: "+localStorage.getItem("plannerGoal"):"";
+ document.getElementById("dateText").innerText=localStorage.getItem("plannerDate")?"Study date: "+localStorage.getItem("plannerDate"):"";
+ if(localStorage.getItem("plannerName")){
+  document.getElementById("username").value=localStorage.getItem("plannerName");
+ }
+ if(localStorage.getItem("plannerName"))login();
+ loadQuestion();
+};
+</script>
+</body>
+</html>
